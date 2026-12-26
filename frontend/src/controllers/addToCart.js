@@ -1,0 +1,9 @@
+import axios from 'axios'
+export const addTocart=async (userid,itemid,setCart)=>{
+    const res=await axios.post("http://localhost:5000/addToCart",{
+        userid:userid,
+        itemid:itemid
+    })
+    setCart(res.data);
+}
+export default addTocart

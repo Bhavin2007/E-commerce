@@ -1,7 +1,62 @@
-export function CheckoutPage(){
+import axios from 'axios';
+import { useState,useEffect } from 'react';
+import { PlaceOrderButton } from '#components/placeOrderbutton.jsx';
+export  function CheckoutPage({userDetails,cart}){
+    const [CartItemDetails,setCartItemDetails]=useState([]);
+    useEffect(()=>{
+        const updateCartDetail=async ()=>{
+
+            const details=await Promise.all(
+                cart.map(async (item)=>{
+                    const id=item.itemid;
+                    const res=await axios.get(`http://localhost:5000/item/${id}`)
+
+                    return{
+                        ...res.data,
+                        quantity:item.quantity
+                    }
+                })
+            )
+            console.log(details);
+            setCartItemDetails(details);
+        }
+        updateCartDetail();
+    },[cart]);
+    let total=0;
+    CartItemDetails.forEach((item)=>{
+        total+=(item.price*item.quantity)
+    })
+    const deliveryFee=total>30? 2:0;
     return(
         <>
-            <div>This is the checkout page</div>
+        <div className="grid grid-cols-2 items-center justify-items-center gap-4 bg-slate-300">
+        <div>
+        <div className='text-center text-4xl my-7 text-slate-800'>Items</div>
+        <div className='h-[72vh] overflow-y-auto scrollbar-hide'>
+        {
+        CartItemDetails.map((item)=>{
+            return(
+                <div  key={item._id} className="flex items-center border-2 border-slate-800 rounded-md my-5 mx-5 ">
+                    <img src={item.img} className="w-45 h-45 mx-4 "/>
+                    <div className='mx-3 '>
+                        <div className="font-semibold mr-3">Item:{item.name}</div>
+                        <div className="font-semibold">Price:${item.price}</div>
+                        <div className="font-semibold">Quantity:{item.quantity}</div>
+                    </div>
+                </div> 
+            )
+        })
+        }
+        </div>
+        </div>
+        <div className="border-2 border-slate-800 w-110 h-80 rounded-md" >
+            <div className='text-4xl font-semibold text-center'>Total Bill</div>
+            <div className='text-center text-2xl'>Total Amount:${total}</div>
+            <div className='text-center text-2xl'>Delivery Fee:${deliveryFee}</div>
+            <div className='text-center text-2xl'>Grand Total:${total+deliveryFee}</div>
+            <PlaceOrderButton userDetails={userDetails} />
+        </div>
+        </div>
         </>
     )
 }
