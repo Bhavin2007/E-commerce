@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {Link,useNavigate} from 'react-router'
 import loginUser from '#controllers/loginUser.js';
 
-export function UserLogin({userDetails,setUserDetails}){
+export function UserLogin({userDetails,setUserDetails,setCart}){
     const [phoneNo,setPhoneNo]=useState("");
     const [password,setPassword]=useState("");
     const navigate=useNavigate()// used for programmatic navigation
@@ -14,7 +14,7 @@ export function UserLogin({userDetails,setUserDetails}){
         <div>
             <form onSubmit={async (event)=>{
                 event.preventDefault();//form refresh the page after submission to prevent that becuase we are handling what happens after submission ourselves
-                const success=await loginUser(phoneNo,password,userDetails,setUserDetails);
+                const success=await loginUser(phoneNo,password,userDetails,setUserDetails,setCart);
                 if(success){
                     navigate('/');
                 }

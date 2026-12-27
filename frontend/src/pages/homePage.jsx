@@ -10,14 +10,14 @@ export function HomePage({userDetails,setUserDetails,cart,setCart}){
   const navigate=useNavigate();
 
     // const displayAllItems=async ()=>{
-    //     const products=await axios.get("http://localhost:5000/items");
+    //     const products=await axios.get("http://localhost:5000/items");  
   const [products,updateProducts]=useState([]);
   // const [user,updateUser]=useState(null);
   useEffect(()=>{
     const getItems=async ()=>{
         const items= await axios.get(("http://localhost:5000/items"))
         updateProducts(items.data)
-        console.log(items)
+        // console.log(items)
     }
     getItems()}, [])
 

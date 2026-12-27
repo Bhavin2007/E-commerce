@@ -3,6 +3,7 @@ import mongoose  from 'mongoose';
 import cors from 'cors'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
+import cookieParser from 'cookie-parser';
 
 import authentication from './middleware/authentication.js';
 
@@ -47,18 +48,22 @@ const cartSchema=new mongoose.Schema({
 //here Item/User will now be used to represent the collection and perform queries or updation deletions on
 //'item' passed automatically is computed as plural and lowercase so do the naming of the collection in that way
 const Item=mongoose.model('item',itemSchema);
-const User=mongoose.model('user',userSchema); 
+export const User=mongoose.model('user',userSchema); 
 const Cart=mongoose.model('cart',cartSchema);
 
+server.use(cookieParser())
 //middleware to enable cors
-server.use(cors())
+server.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true
+}))
 
 //middleware fucntions to parse POST data(json/form) into json
 server.use(express.json());
 server.use(express.urlencoded({extended:false}));
 
 server.get('/items',async(req,res)=>{
-    const user=req.user
+    // const user=req.user
     const allItems=await Item.find();
     res.status(200).send(allItems);
 })
@@ -90,14 +95,23 @@ server.post('/login' ,async (req,res)=>{
     if(user){
         try{
             if(await bcrypt.compare(body.password,user.password)) {
-                const encUser={id:user._id}
+                const encUser={userid:user._id.toString()}
+                //create jwt token and send it to the user who logged in via http only cookie for safety
                 const accessToken= jwt.sign(encUser,process.env.ACCESS_TOKEN_SECRET)
-                res.status(200).send({accessToken:accessToken,
-                                      user:user
-                });//send the token to the browser 
+                
+                res.cookie("accessToken",accessToken,{
+                    //cookie fields and their uses
+                    httpOnly:true,//Blocks client-side JavaScript (document.cookie) from reading or modifying the cookie. Helps mitigate XSS token theft.
+                    secure:false,//when true cookie is only sent over https when false allowed over http(common for localHost), in production use secure true
+                    sameSite:"lax", //ontrols whether the cookie is sent on cross-site requests 
+                    maxAge:7*24*60*60*1000,//controls the lifetime of the cookie
+                    path:"/" //URL path scope for which the browser attaches the cookie. "/" means every route on the domain receives it.
+                })
+                res.status(200).send({user:user}); 
+
             }
          }catch(err){res.status(500).send("server error sorrry")}
-        // implement jwt tokens and refresh tokens here 
+ 
     }
     else{
         res.status(404).send('User does not exist please register ');
@@ -116,10 +130,33 @@ server.post('/register',async (req,res)=>{
     }
 })
 
-server.get('/auth',authentication,(req,res)=>{
+server.post('/logout',(req,res)=>{
+    res.clearCookie("accessToken",{
+        http:false,
+        secure:false,
+        sameSite:"lax",
+        path:"/"
+    });
+    res.status(200).send("user logged out successfully")
+})
+
+server.get('/getcart/:id',async (req,res)=>{
+    const userid=req.params.id
+    try{
+        let userCart=await Cart.findOne({userid:userid});
+        if(!userCart){
+            res.status(200).send("user does not have a cart")
+        }
+        res.status(200).send({cartitems:userCart.cartitems})
+    }catch(error){
+        res.status(500).send("request could not be fulfilled")
+    }
+})
+server.post('/auth',authentication,(req,res)=>{
+    console.log(req.user)
     res.status(200).json({
         authenticated:true,
-        user:req.user
+        user:{ ...req.user}
     })
 })
 
@@ -152,6 +189,23 @@ server.post('/addToCart',async (req,res)=>{
     }catch(err){
         res.status(500).send("Server Error")
     }
+})
+
+server.get('/searchItem',async(req,res)=>{
+    const query=req.query.query;
+    
+    try{
+        const products = await Item.find({
+            name: {
+                $regex: query,
+                $options: 'i'
+            }
+        });
+        res.status(200).json(products)
+    }catch(error){
+        res.status(500).send("server error")
+    }
+    
 })
 
 server.listen(PORT,()=>{

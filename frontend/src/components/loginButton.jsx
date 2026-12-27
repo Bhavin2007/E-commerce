@@ -4,7 +4,7 @@ export function LoginButton({userDetails}){
         return(
         <>
         <button className="border-2 border-slate-800 font-semibold ml-3 mr-4  py-3 px-6 rounded-md ">
-          <Link to="/user">
+          <Link to="/account">
                 Account
           </Link>
         </button>
