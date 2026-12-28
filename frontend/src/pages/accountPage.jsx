@@ -1,4 +1,3 @@
-
 import logout from '#controllers/logout.js'
 import { Link } from 'react-router'
 export function AccountPage({setUserDetails}){

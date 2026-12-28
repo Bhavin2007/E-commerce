@@ -6,4 +6,13 @@ export const addTocart=async (userid,itemid,setCart)=>{
     })
     setCart(res.data);
 }
-export default addTocart
+
+export const removeFromCart=async(userid,itemid,setCart)=>{
+    const res=await axios.post("http://localhost:5000/remove",{
+        userid:userid,
+        itemid:itemid
+    })
+    setCart(res.data);
+}
+
+

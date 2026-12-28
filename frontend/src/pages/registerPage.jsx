@@ -1,14 +1,20 @@
 // import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { useNavigate } from "react-router"
+import { registerUser } from "#controllers/register.js";
 export function Register (){
-    
-    const labelStyles= " ml-3 text-2xl text-white font-Arial"
-    const inputBoxStyles=" ml-2 bg-ml-3 pl-2 py-2 text-2xl text-white border-2 border-slate-300 rounded-md bg-slate-900" 
+    const navigate=useNavigate();
+    // const labelStyles= " ml-3 text-2xl text-white font-Arial"
+    // const inputBoxStyles=" ml-2 bg-ml-3 pl-2 py-2 text-2xl text-white border-2 border-slate-300 rounded-md bg-slate-900" 
     return( 
         <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4">
             <div className="w-full max-w-md rounded-xl bg-slate-800 p-6">
         <div className="text-center text-white text-4xl font-Arial mt-10 mb-5 ">Register</div>
         <div>
-            <form action="http://localhost:5000/register" method="POST">
+            <form onSubmit={(event)=>{
+                if(registerUser(event)){
+                    navigate('/')
+                }
+            }}>
                 <div className="my-3">
                     <label for="fname"
                     className="ml-3 text-2xl text-white font-Arial ">First Name</label><br/>

@@ -1,19 +1,17 @@
 import Header from "#components/header.jsx"
-import { useEffect, useState } from "react"
+import {  useState } from "react"
 import {Link} from 'react-router'
-import addTocart from "#controllers/addToCart.js"
-import { useNavigate } from "react-router"
+import AddToCart from "#components/addTocart.jsx"
 
-export function SearchPage({userDetails,setCart}){
+export function SearchPage({userDetails,cart ,setCart}){
     // const displayAllItems=async ()=>{
     //     const products=await axios.get("http://localhost:5000/items");
     const [matchedItems,setMatchedItems]=useState([])
-    const navigate=useNavigate()
     return(
       <>
       <div className="mt-5 flex "  >
         <img src="blinkit.png" alt="" className="w-65 h-17 mx-4  "/>
-      <Header matchedItems={matchedItems} setMatchedItems={setMatchedItems}/>
+      <Header  setMatchedItems={setMatchedItems}/>
         <button className="border-2 border-slate-800 font-semibold ml-3 mr-6 py-3 px-7 rounded-md "> 
           <Link to="/checkout">
             Cart
@@ -32,15 +30,7 @@ export function SearchPage({userDetails,setCart}){
               <div className="text-sm font-semibold h-10 px-2 my-2">{item.name}</div>
               <div className="flex justify-items-center items-center mb-3 " >
                   <div className="mr-6 font-semibold">${item.price}</div>
-                  <button className="border-2 text-lime-500 font-semibold border-lime-500 rounded-md p-3 " onClick={()=>{
-                         if (!userDetails) {
-                            navigate('/login');
-                            return;
-                        }
-                      addTocart(userDetails._id,item._id,setCart)}
-                    }>
-                    Add to Cart 
-                  </button>
+                  <AddToCart item={item} userDetails={userDetails} cart={cart} setCart={setCart}/>
               </div>
               </div>
           )

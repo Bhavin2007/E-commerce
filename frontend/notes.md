@@ -18,3 +18,6 @@ Alot of problems faced with schemas of the cart and just figuring out proper rou
 
 Day-7
 Completed the cart Implemenation and the search implementation for User(almost all the main features are completed) 
+
+Day-8 
+Started and Completed the whole admin implementation where the admin can now update , delete or archive items. Finally completed all the main functionalities (Just payment left)

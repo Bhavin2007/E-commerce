@@ -26,6 +26,7 @@ const itemSchema=new mongoose.Schema({
     img:{type:String,required:true},
     description:{type:String,required:true},
     stock:{type:Number,required:true,min:0},
+    archive:{type:Boolean,default:false,required:true},
     rating:{type:Number,required:true,min:0,max:5},
     // inStock:{type:Boolean,required:true},
     // tags:{type:[String],required:true}
@@ -37,7 +38,8 @@ const userSchema=new mongoose.Schema({
     age:{type:Number,required:true,min:18},
     password:{type:String,required:true},
     email:{type:String,unique:true,required:true},
-    phoneNo:{type:String,required:true}
+    phoneNo:{type:String,required:true},
+    role:{type:String,default:"user",required:true}
 })
 const cartSchema=new mongoose.Schema({
     userid:{type:String,required:true},
@@ -64,7 +66,7 @@ server.use(express.urlencoded({extended:false}));
 
 server.get('/items',async(req,res)=>{
     // const user=req.user
-    const allItems=await Item.find();
+    const allItems=await Item.find({archive:false});
     res.status(200).send(allItems);
 })
 
@@ -82,10 +84,13 @@ server.get('/item/:id',async(req,res)=>{
     const id=req.params.id;
     try{
        const item=await Item.findOne({_id:id})
+       if(!item){
+        res.status(404).send("item not found")
+       }
        res.status(200).send(item);
     }
     catch(err){
-        res.status(500).send("item not found");
+        res.status(500).send("server error");
     }
 })
 
@@ -160,6 +165,28 @@ server.post('/auth',authentication,(req,res)=>{
     })
 })
 
+server.post('/remove',async(req,res)=>{
+    const itemDetails=req.body;
+    try{
+        let userCart=await Cart.findOne({userid:itemDetails.userid});
+        
+        const item=userCart.cartitems.find((item)=>{
+            return item.itemid.toString()===itemDetails.itemid
+        })
+        item.quantity-=1;
+        if(item.quantity===0){
+            const index=userCart.cartitems.findIndex((item)=>{
+                    return item.itemid.toString()===itemDetails.itemid
+            })
+            userCart.cartitems.splice(index,1);
+        }
+        await userCart.save();
+        res.status(200).send(userCart.cartitems);
+    }catch(err){
+        res.status(500).send("Server Error")
+    }
+})
+
 server.post('/addToCart',async (req,res)=>{
     const itemDetails=req.body;
     try{
@@ -206,6 +233,58 @@ server.get('/searchItem',async(req,res)=>{
         res.status(500).send("server error")
     }
     
+})
+
+server.get('/adminItems',async (req,res)=>{
+    try{
+        const items=await Item.find();
+        if(!items){
+            res.status(404).send("no items exist")
+        }
+        res.status(200).json(items)
+    }catch{
+        res.status(500).send("Server error")
+    }
+})
+server.patch('/adminUpdate/:id',async (req,res)=>{
+    const id=req.params.id;
+    console.log(id);
+    const changedData=req.body
+    try{
+        const updatedData=await Item.findByIdAndUpdate(id,changedData,{new:true,runValidators:true}) 
+        //new:true return the newly updated data and runValidator help to prevent the entry of values that are not allowed in the fields
+        res.status(200).json(updatedData)
+    }catch(err){
+        res.status(500).send("Server error")
+    }
+})
+
+server.patch('/adminArchive/:id',async(req,res)=>{
+    const id=req.params.id;
+    try{
+        const updateItem=await Item.findByIdAndUpdate(id,{archive:true},{new:true,runValidators:true})
+        res.status(200).json(updatedItem)
+    }catch(err){
+        res.status(500).send("error in the server")
+    }
+})
+server.patch('/adminUnarchive/:id',async(req,res)=>{
+    const id=req.params.id;
+    try{
+        const updateItem=await Item.findByIdAndUpdate(id,{archive:false},{new:true,runValidators:true})
+        res.status(200).json(updatedItem)
+    }catch(err){
+        res.status(500).send("error in the server")
+    }
+})
+server.delete('/adminDelete/:id',async(req,res)=>{
+    const id=req.params.id
+    try{
+        await Item.findByIdAndDelete(id)
+        res.status(200).send("item deleted succesfully")
+    }catch(err){
+        res.status(500).send("Server error")
+    }
 })
 
 server.listen(PORT,()=>{

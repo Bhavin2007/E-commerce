@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import { useState,useEffect } from "react"
 import axios from 'axios'
-export function Header({matchedItems,setMatchedItems}){
+export function Header({setMatchedItems}){
 
     const [query,setQuery]=useState("")
     useEffect(()=>{

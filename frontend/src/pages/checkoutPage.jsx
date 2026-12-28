@@ -1,7 +1,9 @@
 import axios from 'axios';
 import { useState,useEffect } from 'react';
 import { PlaceOrderButton } from '#components/placeOrderbutton.jsx';
-export  function CheckoutPage({userDetails,cart}){
+import AddToCart from '#components/addTocart.jsx';
+
+export  function CheckoutPage({userDetails,cart,setCart}){
     const [CartItemDetails,setCartItemDetails]=useState([]);
     useEffect(()=>{
         const updateCartDetail=async ()=>{
@@ -39,9 +41,11 @@ export  function CheckoutPage({userDetails,cart}){
                 <div  key={item._id} className="flex items-center border-2 border-slate-800 rounded-md my-5 mx-5 ">
                     <img src={item.img} className="w-45 h-45 mx-4 "/>
                     <div className='mx-3 '>
-                        <div className="font-semibold mr-3">Item:{item.name}</div>
-                        <div className="font-semibold">Price:${item.price}</div>
-                        <div className="font-semibold">Quantity:{item.quantity}</div>
+                        <div className="font-semibold mr-3 mb-2">Item:{item.name}</div>
+                        <div className="font-semibold mb-2 ">Price:${item.price}</div>
+                        <div className='w-20 ' >
+                        <AddToCart item={item} userDetails={userDetails} cart={cart} setCart={setCart}/>
+                        </div>
                     </div>
                 </div> 
             )
