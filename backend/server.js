@@ -226,7 +226,8 @@ server.get('/searchItem',async(req,res)=>{
             name: {
                 $regex: query,
                 $options: 'i'
-            }
+            },
+            archive: false
         });
         res.status(200).json(products)
     }catch(error){
@@ -263,7 +264,7 @@ server.patch('/adminArchive/:id',async(req,res)=>{
     const id=req.params.id;
     try{
         const updateItem=await Item.findByIdAndUpdate(id,{archive:true},{new:true,runValidators:true})
-        res.status(200).json(updatedItem)
+        res.status(200).json(updateItem)
     }catch(err){
         res.status(500).send("error in the server")
     }
@@ -272,7 +273,7 @@ server.patch('/adminUnarchive/:id',async(req,res)=>{
     const id=req.params.id;
     try{
         const updateItem=await Item.findByIdAndUpdate(id,{archive:false},{new:true,runValidators:true})
-        res.status(200).json(updatedItem)
+        res.status(200).json(updateItem)
     }catch(err){
         res.status(500).send("error in the server")
     }

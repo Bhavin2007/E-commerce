@@ -17,7 +17,7 @@ export function AdminPage(){
         <>
         <div className="text-center text-5xl font-semibold mt-10">Admin Page</div>
         <div className="grid grid-cols-5 justify-items-center align my-15 mx-10 ">
-                {
+                { 
                 //this brings products to our homepage
                 Allitems.map((item)=>{
                     return (
@@ -43,19 +43,19 @@ export function AdminPage(){
                         </Link>
                         {item.archive?
                          <button className="border-2 text-amber-500  font-semibold border-amber-500 rounded-md p-3 mx-4 " onClick={()=>{
-                            unarchiveItem(item._id);
+                            unarchiveItem(item._id,setAllItems);
                          }} >
                          Unarchive
                         </button>:
                          <button className="border-2 text-amber-500  font-semibold border-amber-500 rounded-md p-3 mx-4 " onClick={()=>{
-                            archiveItem(item._id);
+                            archiveItem(item._id,setAllItems);
                          }} >
                          Archive
                         </button>}
                     </div>
                     <div className="flex justify-items-center items-center mb-3 " >
                         <button className="border-2 text-red-800 font-semibold border-red-800 rounded-md p-3 " onClick={()=>{
-                            deleteItem(item._id);
+                            deleteItem(item._id,setAllItems);
                         }} >
                          Delete
                         </button>

@@ -12,15 +12,16 @@ export  function CheckoutPage({userDetails,cart,setCart}){
                 cart.map(async (item)=>{
                     const id=item.itemid;
                     const res=await axios.get(`http://localhost:5000/item/${id}`)
-
-                    return{
-                        ...res.data,
-                        quantity:item.quantity
-                    }
+                        return{
+                            ...res.data,
+                            quantity:item.quantity
+                        }
                 })
             )
-            console.log(details);
-            setCartItemDetails(details);
+            const activeItemDetails=details.filter((item)=>{
+                return item.archive===false
+            })
+            setCartItemDetails(activeItemDetails); 
         }
         updateCartDetail();
     },[cart]);
@@ -53,12 +54,14 @@ export  function CheckoutPage({userDetails,cart,setCart}){
         }
         </div>
         </div>
-        <div className="border-2 border-slate-800 w-110 h-80 rounded-md" >
-            <div className='text-4xl font-semibold text-center'>Total Bill</div>
+        <div className="border-2 border-slate-800 w-full max-w-sm h-80 rounded-md" >
+            <div className='text-4xl font-semibold text-center mt-4 mb-6 '>Total Bill</div>
             <div className='text-center text-2xl'>Total Amount:${total}</div>
             <div className='text-center text-2xl'>Delivery Fee:${deliveryFee}</div>
             <div className='text-center text-2xl'>Grand Total:${total+deliveryFee}</div>
+            <div className='text-center text-3xl mt-5 '>
             <PlaceOrderButton userDetails={userDetails} />
+            </div>
         </div>
         </div>
         </>

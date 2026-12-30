@@ -34,7 +34,7 @@ export function UpdateItem(){
         <div>
             <form onSubmit ={()=>{
                 if(updateItem(event,itemid)){
-                    navigate('/admin')
+                    navigate('/')
                 }
             }}>
                 <div className="my-3">

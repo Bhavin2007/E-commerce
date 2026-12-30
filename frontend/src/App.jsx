@@ -37,7 +37,7 @@ export function App(){
     <Route path="updateItem/:itemid" element={<UpdateItem userDetails={userDetails} setUserDetails={setUserDetails} cart={cart} setCart={setCart}/>}/>
     <Route path="search" element={<SearchPage userDetails={userDetails} cart={cart} setCart={setCart}/>}/>
     <Route path="register" element={<Register userDetails={userDetails} setUserDetails={setUserDetails} cart={cart} setCart={setCart}/>}/>
-    <Route path="account" element={<AccountPage userDetails={userDetails} setUserDetails={setUserDetails}/>}/>
+    <Route path="account" element={<AccountPage userDetails={userDetails} setUserDetails={setUserDetails} setCart={setCart}/>}/>
   </Routes>
   );
 }
