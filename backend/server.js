@@ -8,13 +8,23 @@ import cookieParser from 'cookie-parser';
 import authentication from './middleware/authentication.js';
 
 const PORT=process.env.PORT;
+const isProduction = process.env.NODE_ENV === "production";
 
 //connecting backend to the database via the DB url
-mongoose.connect(process.env.MongDB_URL).then(()=>{
-    console.log('database successfully connected with the backend')
-}).catch((err)=>{
-    console.log(err)
-}) 
+
+
+async function startServer() {
+    try {
+        await mongoose.connect(process.env.MongDB_URL);
+        console.log('database successfully connected with the backend');
+        server.listen(PORT, () => {
+            console.log(`Server listening on port ${PORT}`);
+        });
+    }catch(err){
+        console.log("MongoDB connection failed:", err.message);
+    }
+}
+
 //created the server 
 const server=express();
 //defining schema for items
@@ -137,7 +147,7 @@ server.post('/register',async (req,res)=>{
 
 server.post('/logout',(req,res)=>{
     res.clearCookie("accessToken",{
-        http:false,
+        httpOnly:true,
         secure:isProduction,
         sameSite:isProduction ? "none" : "lax",
         path:"/"
@@ -301,6 +311,4 @@ server.post('/payment',async (req,res)=>{
     const cartData=req.body;
     
 })
-server.listen(PORT,()=>{
-    console.log(`Server listening on Port:${PORT}`)
-})
+startServer();
