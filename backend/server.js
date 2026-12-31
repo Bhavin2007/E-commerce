@@ -107,8 +107,8 @@ server.post('/login' ,async (req,res)=>{
                 res.cookie("accessToken",accessToken,{
                     //cookie fields and their uses
                     httpOnly:true,//Blocks client-side JavaScript (document.cookie) from reading or modifying the cookie. Helps mitigate XSS token theft.
-                    secure:false,//when true cookie is only sent over https when false allowed over http(common for localHost), in production use secure true
-                    sameSite:"lax", //ontrols whether the cookie is sent on cross-site requests 
+                    secure:isProduction,//when true cookie is only sent over https when false allowed over http(common for localHost), in production use secure true
+                    sameSite: isProduction ? "none" : "lax", //ontrols whether the cookie is sent on cross-site requests 
                     maxAge:7*24*60*60*1000,//controls the lifetime of the cookie
                     path:"/" //URL path scope for which the browser attaches the cookie. "/" means every route on the domain receives it.
                 })
@@ -138,8 +138,8 @@ server.post('/register',async (req,res)=>{
 server.post('/logout',(req,res)=>{
     res.clearCookie("accessToken",{
         http:false,
-        secure:false,
-        sameSite:"lax",
+        secure:isProduction,
+        sameSite:isProduction ? "none" : "lax",
         path:"/"
     });
     res.status(200).send("user logged out successfully")
