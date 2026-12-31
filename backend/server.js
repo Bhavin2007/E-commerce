@@ -66,7 +66,7 @@ const Cart=mongoose.model('cart',cartSchema);
 server.use(cookieParser())
 //middleware to enable cors
 server.use(cors({
-    origin: ['http://localhost:5173','https://e-commerce-two-ivory-24.vercel.app'],
+    origin: ['http://localhost:5173','https://e-commerce-bhavin-goyal.vercel.app'],
     credentials: true
 }))
 
