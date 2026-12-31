@@ -1,4 +1,5 @@
-import axios from 'axios';
+// import axios from 'axios';
+import api from '../../axios';
 import { useState,useEffect } from 'react';
 import { PlaceOrderButton } from '#components/placeOrderbutton.jsx';
 import AddToCart from '#components/addTocart.jsx';
@@ -11,7 +12,7 @@ export  function CheckoutPage({userDetails,cart,setCart}){
             const details=await Promise.all(
                 cart.map(async (item)=>{
                     const id=item.itemid;
-                    const res=await axios.get(`http://localhost:5000/item/${id}`)
+                    const res=await api.get(`/item/${id}`)
                         return{
                             ...res.data,
                             quantity:item.quantity

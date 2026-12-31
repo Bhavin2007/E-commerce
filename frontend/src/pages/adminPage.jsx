@@ -1,5 +1,6 @@
 import { useEffect } from "react"
-import axios from 'axios'
+// import axios from 'axios'
+import api from "../../axios"
 import { useState } from "react"
 import {Link} from 'react-router'
 import {deleteItem,archiveItem,unarchiveItem } from "#controllers/adminFunctions.js"
@@ -7,7 +8,7 @@ export function AdminPage(){
     const [Allitems,setAllItems]=useState([])
     useEffect(()=>{
         const getAllItems=async()=>{
-            const res= await axios.get("http://localhost:5000/adminItems")
+            const res= await api.get("/adminItems")
             setAllItems(res.data)
             // console.log(res.data)
         }

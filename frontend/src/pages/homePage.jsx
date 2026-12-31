@@ -1,5 +1,6 @@
 import Header from "#components/header.jsx"
-import axios from 'axios'
+// import axios from 'axios'
+import api from "../../axios"
 import { useEffect, useState} from "react"
 import LoginButton from "#components/loginButton.jsx"
 import {Link} from 'react-router'
@@ -14,7 +15,7 @@ export function HomePage({userDetails,cart,setCart}){
   // const [user,updateUser]=useState(null);
   useEffect(()=>{
     const getItems=async ()=>{
-        const items= await axios.get(("http://localhost:5000/items"))
+        const items= await api.get(("/items"))
         updateProducts(items.data)
         // console.log(items)
     }

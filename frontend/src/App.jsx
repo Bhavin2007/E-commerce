@@ -8,7 +8,8 @@ import Register from '#pages/registerPage.jsx';
 import AccountPage from '#pages/accountPage.jsx';
 import { useState } from 'react';
 import { useEffect } from 'react';
-import axios from 'axios';
+// import axios from 'axios';
+import api from '../axios.js';
 
 export function App(){
   const [userDetails,setUserDetails]=useState(null);
@@ -17,10 +18,10 @@ export function App(){
   useEffect(()=>{
     const getExistingUser= async ()=>{
       try{
-        const res= await axios.post("http://localhost:5000/auth",{},{withCredentials:true}) // we are sending cookies to the backend while making the request
+        const res= await api.post("/auth",{},{withCredentials:true}) // we are sending cookies to the backend while making the request
         // console.log(res.data.user._doc)
         setUserDetails(res.data.user._doc)
-        const res2=await axios.get(`http://localhost:5000/getcart/${res.data.user._doc._id}`)
+        const res2=await api.get(`/getcart/${res.data.user._doc._id}`)
         setCart(res2.data.cartitems)
       }catch(err){
         console.log(err.message)

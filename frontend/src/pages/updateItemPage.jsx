@@ -1,6 +1,7 @@
 import { useState,useEffect } from "react"
 import { useParams } from "react-router";
-import axios from 'axios'
+// import axios from 'axios'
+import api from "../../axios";
 import { useNavigate } from "react-router";
 import { updateItem } from "#controllers/adminFunctions.js";
 // import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -11,7 +12,7 @@ export function UpdateItem(){
     useEffect(()=>{
         const getItemDetails=async ()=>{
             try{
-                const res=await axios.get(`http://localhost:5000/item/${itemid}`)
+                const res=await api.get(`/item/${itemid}`)
                 // console.log(res.data)
                 setItemDetails(res.data)
             }catch(err){

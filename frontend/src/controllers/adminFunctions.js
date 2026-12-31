@@ -1,5 +1,5 @@
-import axios from 'axios'
-
+// import axios from 'axios'
+import api from '../../axios';
 export const updateItem=async (event,itemid)=>{
     event.preventDefault();
     const formData=new FormData(event.target);
@@ -14,7 +14,7 @@ export const updateItem=async (event,itemid)=>{
     };
     console.log(updatedDet)
     try{
-        await axios.patch(`http://localhost:5000/adminUpdate/${itemid}`,updatedDet);
+        await api.patch(`/adminUpdate/${itemid}`,updatedDet);
         return true;
     }catch{
         return false;
@@ -23,7 +23,7 @@ export const updateItem=async (event,itemid)=>{
 
 export const deleteItem=async(itemid,setAllItems)=>{
     try{
-        await axios.delete(`http://localhost:5000/adminDelete/${itemid}`)
+        await api.delete(`/adminDelete/${itemid}`)
         // const res= await axios.get("http://localhost:5000/adminItems") if i use this then i will face an issue while updating my search page and hence i have to locally update the state to prevent creating new fucntion for each of these functionalities
         //react allows to access the previous state in the setItems function
         setAllItems((prev)=>{
@@ -38,7 +38,7 @@ export const deleteItem=async(itemid,setAllItems)=>{
 }
 export const archiveItem=async(itemid,setAllItems)=>{
     try{
-        await axios.patch(`http://localhost:5000/adminArchive/${itemid}`)
+        await api.patch(`/adminArchive/${itemid}`)
         setAllItems((prev)=>{
             return prev.map((item)=>{
                if(item._id===itemid){
@@ -53,7 +53,7 @@ export const archiveItem=async(itemid,setAllItems)=>{
 }
 export const unarchiveItem=async(itemid,setAllItems)=>{
     try{
-        await axios.patch(`http://localhost:5000/adminUnarchive/${itemid}`)
+        await api.patch(`/adminUnarchive/${itemid}`)
         setAllItems((prev)=>{
             return prev.map((item)=>{
                if(item._id===itemid){

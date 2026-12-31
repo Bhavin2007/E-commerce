@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { useState,useEffect } from "react"
-import axios from 'axios'
+import api from "../../axios"
+// import axios from 'axios'
 export function Header({setMatchedItems}){
 
     const [query,setQuery]=useState("")
@@ -11,7 +12,7 @@ export function Header({setMatchedItems}){
                 return 
             }
             try{
-                const res=await axios.get("http://localhost:5000/searchItem",{
+                const res=await api.get("/searchItem",{
                         params:{query:query}
                     })
                     setMatchedItems(res.data)

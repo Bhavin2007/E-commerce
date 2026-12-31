@@ -158,7 +158,7 @@ server.get('/getcart/:id',async (req,res)=>{
     }
 })
 server.post('/auth',authentication,(req,res)=>{
-    console.log(req.user)
+    // console.log(req.user)
     res.status(200).json({
         authenticated:true,
         user:{ ...req.user}
@@ -188,15 +188,24 @@ server.post('/remove',async(req,res)=>{
 })
 
 server.post('/addToCart',async (req,res)=>{
-    const itemDetails=req.body;
+    const itemDetails=req.body; //this contains the user id and the item id 
+    const itemAllDetails=await Item.findOne({_id:itemDetails.itemid})
+    // console.log(itemAllDetails)
+    // console.log(itemDetails)
     try{
         let userCart=await Cart.findOne({userid:itemDetails.userid});
+        // console.log(userCart)
         if(userCart){
             const item=userCart.cartitems.find((item)=>{
                 return item.itemid.toString()===itemDetails.itemid
             })
             if(item){
-                item.quantity+=1;
+                if(item.quantity+1>itemAllDetails.stock){
+                    res.status(400).send("No more items in stock")
+                }
+                else{
+                    item.quantity+=1;
+                }
             }
             else{
                 userCart.cartitems.push({
@@ -288,6 +297,10 @@ server.delete('/adminDelete/:id',async(req,res)=>{
     }
 })
 
+server.post('/payment',async (req,res)=>{
+    const cartData=req.body;
+    
+})
 server.listen(PORT,()=>{
     console.log(`Server listening on Port:${PORT}`)
 })
