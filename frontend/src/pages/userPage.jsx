@@ -1,4 +1,12 @@
 import AddToCart from "#components/addTocart.jsx";
+const images = import.meta.glob(
+    "/src/assets/*",
+    {
+        eager: true,
+        query: "?url",
+        import: "default"
+    }
+);
 export function UserPage({products,userDetails,cart,setCart}){
     return(
         <>
@@ -10,7 +18,7 @@ export function UserPage({products,userDetails,cart,setCart}){
         return (
         <div key={item._id} className=" flex flex-col items-center justify-items-center h-80 w-60 border-3 border-zinc-400 rounded-md mb-10  ">
         <div className="mt-2 ">
-        <img src={item.img}  className="w-45 h-45"/>
+        <img src={images[item.img]}  className="w-45 h-45"/>
         </div>
         <div className="text-sm font-semibold h-10 px-2 my-2">{item.name}</div>
         <div className="flex justify-items-center items-center mb-3 " >

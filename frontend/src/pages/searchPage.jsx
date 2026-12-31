@@ -4,6 +4,15 @@ import {Link} from 'react-router'
 import AddToCart from "#components/addTocart.jsx"
 import {unarchiveItem,archiveItem,deleteItem } from "#controllers/adminFunctions.js"
 
+const images = import.meta.glob(
+    "/src/assets/*",
+    {
+        eager: true,
+        query: "?url",
+        import: "default"
+    }
+);
+
 export function SearchPage({userDetails,cart ,setCart}){
     // const displayAllItems=async ()=>{
     //     const products=await axios.get("http://localhost:5000/items");
@@ -29,7 +38,7 @@ export function SearchPage({userDetails,cart ,setCart}){
               return (
               <div key={item._id} className=" flex flex-col items-center justify-items-center  w-60 border-3 border-zinc-400 rounded-md mb-10  ">
               <div className="mt-2 ">
-                <img src={item.img}  className="w-45 h-45"/>
+                <img src={images[item.img]}  className="w-45 h-45"/>
               </div>
               
               {// conditionally rendering the card on the search page based on the user role
