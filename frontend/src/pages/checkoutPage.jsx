@@ -4,6 +4,7 @@ import { useState,useEffect } from 'react';
 import { PlaceOrderButton } from '#components/placeOrderbutton.jsx';
 import AddToCart from '#components/addTocart.jsx';
 
+//have to use this when images in the assets folder and have to load them in the deployed frontend
 const images = import.meta.glob(
     "/src/assets/*",
     {
@@ -39,7 +40,7 @@ export  function CheckoutPage({userDetails,cart,setCart}){
     CartItemDetails.forEach((item)=>{
         total+=(item.price*item.quantity)
     })
-    const deliveryFee=total>30? 2:0;
+    const deliveryFee=total>30? 30:0;
     return(
         <>
         <div className="grid grid-cols-2 items-center justify-items-center gap-4 bg-slate-300">
@@ -53,7 +54,7 @@ export  function CheckoutPage({userDetails,cart,setCart}){
                     <img src={images[item.img]} className="w-45 h-45 mx-4 "/>
                     <div className='mx-3 '>
                         <div className="font-semibold mr-3 mb-2">Item:{item.name}</div>
-                        <div className="font-semibold mb-2 ">Price:${item.price}</div>
+                        <div className="font-semibold mb-2 ">Price:₹{item.price}</div>
                         <div className='w-20 ' >
                         <AddToCart item={item} userDetails={userDetails} cart={cart} setCart={setCart}/>
                         </div>
@@ -66,11 +67,11 @@ export  function CheckoutPage({userDetails,cart,setCart}){
         </div>
         <div className="border-2 border-slate-800 w-full max-w-sm h-80 rounded-md" >
             <div className='text-4xl font-semibold text-center mt-4 mb-6 '>Total Bill</div>
-            <div className='text-center text-2xl'>Total Amount:${total}</div>
-            <div className='text-center text-2xl'>Delivery Fee:${deliveryFee}</div>
-            <div className='text-center text-2xl'>Grand Total:${total+deliveryFee}</div>
+            <div className='text-center text-2xl'>Total Amount:₹{total.toFixed(2)}</div>
+            <div className='text-center text-2xl'>Delivery Fee:₹{deliveryFee}</div>
+            <div className='text-center text-2xl'>Grand Total:₹{(total+deliveryFee).toFixed(2)}</div>
             <div className='text-center text-3xl mt-5 '>
-            <PlaceOrderButton userDetails={userDetails} />
+            <PlaceOrderButton userDetails={userDetails} setCart={setCart}/> 
             </div>
         </div>
         </div>

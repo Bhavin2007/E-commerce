@@ -84,7 +84,7 @@ export function SearchPage({userDetails,cart ,setCart}){
                 <>
               <div className="text-sm font-semibold h-10 px-2 my-2">{item.name}</div>
               <div className="flex justify-items-center items-center mb-3 " >
-                  <div className="mr-6 font-semibold">${item.price}</div>
+                  <div className="mr-6 font-semibold">₹{item.price}</div>
                   <AddToCart item={item} userDetails={userDetails} cart={cart} setCart={setCart}/>
               </div>
               </>

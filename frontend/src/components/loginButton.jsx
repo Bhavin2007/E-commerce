@@ -1,5 +1,5 @@
 import {Link} from 'react-router'
-export function LoginButton({userDetails}){
+export function LoginButton({userDetails,cart}){
     if(userDetails){
         return(
         <>
@@ -14,7 +14,7 @@ export function LoginButton({userDetails}){
     else{
         return(
             <>
-        <button className="border-2 border-slate-800 font-semibold ml-3 mr-4  py-3 px-6 rounded-md ">
+        <button className="border-2 border-slate-800 font-semibold ml-3 mr-4  py-3 px-6 rounded-md " >
           <Link to="/login">
             Login
           </Link>

@@ -1,17 +1,24 @@
 import express from 'express'
-import mongoose  from 'mongoose';
+import mongoose, { mongo }  from 'mongoose';
 import cors from 'cors'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import cookieParser from 'cookie-parser';
-
+import cookieParser from 'cookie-parser'; 
 import authentication from './middleware/authentication.js';
+import Razorpay from "razorpay";
+import {createHmac,timingSafeEqual,randomUUID} from "node:crypto";
 
 const PORT=process.env.PORT;
 const isProduction = process.env.NODE_ENV === "production";
 
 //connecting backend to the database via the DB url
 
+
+
+const razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET
+});
 
 async function startServer() {
     try {
@@ -57,11 +64,22 @@ const cartSchema=new mongoose.Schema({
                     quantity:{type:Number,required:true}
                     }]}
 })
+const paymentSchema = new mongoose.Schema({
+    userid: {type: String,required: true},
+    razorpayOrderId: {type: String,required: true},
+    razorpayPaymentId: {type: String,default: null},
+    amount: {type: Number,required: true},
+    currency: {type: String,default: "INR"},
+    status: {type: String,enum: ["created", "paid"],default: "created"}
+}, { timestamps: true });
+
+
 //here Item/User will now be used to represent the collection and perform queries or updation deletions on
 //'item' passed automatically is computed as plural and lowercase so do the naming of the collection in that way
 const Item=mongoose.model('item',itemSchema);
 export const User=mongoose.model('user',userSchema); 
 const Cart=mongoose.model('cart',cartSchema);
+const Payment=mongoose.model('payment',paymentSchema);
 
 server.use(cookieParser())
 //middleware to enable cors
@@ -80,15 +98,15 @@ server.get('/items',async(req,res)=>{
     res.status(200).send(allItems);
 })
 
-server.post('/additem',authentication,async(req,res)=>{
-    const body=req.body;
-    try{
-        await Item.create(body)
-        res.status(200).send(body);
-    }catch(err){
-        res.status(500).send('sorry server error')
-    }
-})
+// server.post('/additem',authentication,async(req,res)=>{
+//     const body=req.body;
+//     try{
+//         await Item.create(body)
+//         res.status(200).send(body);
+//     }catch(err){
+//         res.status(500).send('sorry server error')
+//     }
+// })
 
 server.get('/item/:id',async(req,res)=>{
     const id=req.params.id;
@@ -268,7 +286,7 @@ server.get('/adminItems',async (req,res)=>{
 })
 server.patch('/adminUpdate/:id',async (req,res)=>{
     const id=req.params.id;
-    console.log(id);
+    // console.log(id);
     const changedData=req.body
     try{
         const updatedData=await Item.findByIdAndUpdate(id,changedData,{new:true,runValidators:true}) 
@@ -307,8 +325,151 @@ server.delete('/adminDelete/:id',async(req,res)=>{
     }
 })
 
-server.post('/payment',async (req,res)=>{
-    const cartData=req.body;
-    
-})
+
+
+server.post("/payment/create-order", authentication, async (req, res) => {
+    try {
+        const userid = req.user._id.toString();
+        const userCart = await Cart.findOne({ userid });
+
+        if (!userCart || userCart.cartitems.length === 0) {
+            return res.status(400).json({
+                message: "Your cart is empty"
+            });
+        }
+        let total = 0;
+        //we make the cart calculation on the backend itself rather that trusting the frontend
+        for (const cartItem of userCart.cartitems) {
+            const item = await Item.findById(cartItem.itemid);
+
+            if (!item || item.archive) {
+                return res.status(400).json({message: "One or more products are unavailable"});
+            }
+
+            if (cartItem.quantity > item.stock) {
+                return res.status(400).json({message: `${item.name} does not have enough stock`});
+            }
+            total += item.price * cartItem.quantity;
+        }
+
+        const deliveryFee = total > 30 ? 30 : 0;
+        const grandTotal = total + deliveryFee;
+
+        // Razorpay accepts amounts in paise
+        const amountInPaise = Math.round(grandTotal * 100);
+
+        if (amountInPaise <= 0) {
+            return res.status(400).json({message: "Invalid payment amount"});
+        }
+        // Create Razorpay order
+        const razorpayOrder = await razorpay.orders.create({
+            amount: amountInPaise,
+            currency: "INR",
+            receipt: `receipt_${randomUUID()}`
+        });
+
+        // Save payment record
+        await Payment.create({
+            userid,
+            razorpayOrderId: razorpayOrder.id,
+            amount: amountInPaise,
+            currency: "INR",
+            status: "created"
+        });
+
+        res.status(200).json({
+            success: true,
+            order: razorpayOrder,
+            key: process.env.RAZORPAY_KEY_ID
+        });
+
+    } catch (error) {
+        console.error("Razorpay order creation error:", error);
+
+        res.status(500).json({
+            message: "Could not create payment order"
+        });
+    }
+});
+
+server.post("/payment/verify", authentication, async (req, res) => {
+    try {
+        const {
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature
+        } = req.body;
+
+        if (
+            !razorpay_order_id ||
+            !razorpay_payment_id ||
+            !razorpay_signature
+        ) {
+            return res.status(400).json({
+                message: "Missing payment details"
+            });
+        }
+        const payment = await Payment.findOne({
+            razorpayOrderId: razorpay_order_id,
+            userid: req.user._id.toString()
+        });
+        if (!payment) {
+            return res.status(404).json({
+                message: "Payment order not found"
+            });
+        }
+        // Prevent replaying an already verified payment
+        if (payment.status === "paid") {
+            return res.status(200).json({
+                success: true,
+                message: "Payment already verified"
+            });
+        }
+
+        // Generate expected signature
+        const expectedSignature = createHmac(
+            "sha256",
+            process.env.RAZORPAY_KEY_SECRET
+        )
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest("hex");
+
+        const expectedBuffer = Buffer.from(expectedSignature, "hex");
+        const receivedBuffer = Buffer.from(razorpay_signature, "hex");
+
+        if (
+            expectedBuffer.length !== receivedBuffer.length ||
+            !timingSafeEqual(expectedBuffer, receivedBuffer)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid payment signature"
+            });
+        }
+
+        // Update payment status
+        payment.razorpayPaymentId = razorpay_payment_id;
+        payment.status = "paid";
+
+        await payment.save();
+
+        // Clear user's cart after successful verification
+        await Cart.deleteOne({
+            userid: req.user._id.toString()
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Payment verified successfully"
+        });
+
+    } catch (error) {
+        console.error("Payment verification error:", error);
+
+        res.status(500).json({
+            message: "Payment verification failed"
+        });
+    }
+});
+
 startServer();

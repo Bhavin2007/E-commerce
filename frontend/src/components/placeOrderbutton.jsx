@@ -1,17 +1,29 @@
-import { Link } from "react-router"
-export function PlaceOrderButton({userDetails}){
-    if(userDetails){
-        return(
-            <Link to="/placeOrder">
-            <button className="px-4 py-2 border-2 border-slate-800 rounded-md">Place Order</button>
-            </Link>
-        )
+import { useState } from "react";
+import handlePayment from "#controllers/paymentHandler.js";
+export function PlaceOrderButton({ userDetails, setCart }) {
+
+    const [loading, setLoading] = useState(false);
+    
+    if (!userDetails) {
+        return (
+            <button
+                className="px-4 py-2 border-2 border-slate-800 rounded-md"
+                onClick={() => window.location.href = "/login"}
+            >
+                Login
+            </button>
+        );
     }
-    else{
-        return(
-             <Link to="/login">
-            <button className="px-4 py-2 border-2 border-slate-800 rounded-md">Login</button>
-            </Link>
-        )
-    }
+
+    return (
+        <button onClick={()=>{
+            handlePayment(loading,setLoading,userDetails,setCart)
+        }} disabled={loading}
+            className="px-4 py-2 border-2 border-slate-800 rounded-md disabled:opacity-50"
+        >
+            {loading ? "Processing..." : "Place Order"}
+        </button>
+    );
 }
+
+export default PlaceOrderButton;
